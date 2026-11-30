@@ -1,0 +1,47 @@
+
+services:
+
+  catalogue:
+    build: ./catalogue
+    container_name: catalogue-service
+    ports:
+      - "5001:5000"
+    volumes:
+      - catalogue_data:/data
+    networks:
+      - cloud-network
+
+  commandes:
+    build: ./commandes
+    container_name: commandes-service
+    ports:
+      - "5002:5000"
+    environment:
+      CATALOGUE_URL: http://catalogue:5000
+      NOTIFICATIONS_URL: http://notifications:5000
+    volumes:
+      - commandes_data:/data
+    depends_on:
+      - catalogue
+      - notifications
+    networks:
+      - cloud-network
+
+  notifications:
+    build: ./notifications
+    container_name: notifications-service
+    ports:
+      - "5003:5000"
+    volumes:
+      - notifications_data:/data
+    networks:
+      - cloud-network
+
+volumes:
+  catalogue_data:
+  commandes_data:
+  notifications_data:
+
+networks:
+  cloud-network:
+    driver: bridge
