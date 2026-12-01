@@ -22,17 +22,20 @@ def init_db():
         )
     """)
 
-    cursor.execute("SELECT COUNT(*) FROM products")
+    products = [
+        (1, "Savon naturel", 15),
+        (2, "Huile essentielle", 25),
+        (3, "Crème cosmétique naturelle", 35)
+    ]
 
-    if cursor.fetchone()[0] == 0:
-        cursor.executemany(
-            "INSERT INTO products (name, price) VALUES (?, ?)",
-            [
-                ("Laptop", 1800),
-                ("Smartphone", 900),
-                ("Headphones", 150)
-            ]
-        )
+    for product_id, name, price in products:
+        cursor.execute("""
+            INSERT INTO products (id, name, price)
+            VALUES (?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                price = excluded.price
+        """, (product_id, name, price))
 
     conn.commit()
     conn.close()
@@ -74,4 +77,3 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
-
